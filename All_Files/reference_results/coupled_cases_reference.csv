@@ -1,0 +1,6 @@
+case_in_code,case_in_paper,trunkline_ID_in,sink_pressure_bar,field_target_1e6sm3_d,wells,porosity,gas_in_place_1e9sm3,plateau_years,last_plateau_month,cum_gas_2046_1e9sm3,recovery_factor_pct,cum_water_2046_1e3sm3,gas_rate_last_month_1e6sm3_d,mean_THP_2046_bar,manifold_pressure_2046_bar,largest_EVR,largest_liquid_holdup_volume_m3
+Base,Base,16,150,4.6,4,0.05,90.06,3.50,Jul 2029,23.56,26.16,329.2,1.48,174.2,174.2,0.19,1093
+D12,Case 1,12,150,4.6,4,0.05,90.06,0.58,Aug 2026,22.03,24.46,301.3,1.65,177.1,177.1,0.34,521
+D18,Case 2,18,150,4.6,4,0.05,90.06,4.00,Jan 2030,23.72,26.34,332.1,1.42,174.3,174.3,0.15,1470
+Sink100,Case 3,16,100,4.6,4,0.05,90.06,11.41,Jun 2037,31.17,34.62,500.3,3.10,123.0,122.9,0.24,870
+Rate10,Case 4,16,150,10,9,0.10,180.12,0.91,Dec 2026,46.42,25.77,592.5,3.12,176.4,176.4,0.42,958

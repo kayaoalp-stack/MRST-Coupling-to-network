@@ -1,0 +1,183 @@
+User guide
+
+This guide describes the inputs, settings and outputs of MRST_Coupled_Network.m, what to
+expect during a run, and how to do common changes. The model itself is described in
+Sections 2–4 of the paper.
+
+1. Inputs
+
+-   fieldB_vfp.txt
+    -   Format: ECLIPSE VFPPROD table, FIELD units. Axes: 14 gas rates (0.1–1.4 × 10⁶
+        sm³/d), 26 tubing-head pressures (50–300 bar), 39 water–gas ratios (0–40
+        STB/MMscf)
+    -   Used for: BHP ↔ THP of each well (vertical tubing of 3,000 m, inner diameter 2.87
+        in)
+-   SINGLE_WELL/SINGLE_WELL.DATA
+    -   Format: ECLIPSE deck, METRIC units; only RUNSPEC and PROPS are read
+    -   Used for: Gas PVT (PVDG), water PVT (PVTW), rock compressibility (ROCKTAB),
+        surface densities (DENSITY), relative permeabilities (SGFN, SWFN)
+
+The grid (40 × 40 × 10 cells of 500 m × 500 m × 2 m), the wells, the initial state and the
+schedule are set in the script. The gas rate on the lift-table axis is the rate in sm³/d
+divided by 28.3168 (MSCF/d).
+
+2. Settings
+
+All settings are in the SETTINGS block at the top of the script.
+
+-   perm_input
+    -   Default: 250
+    -   Meaning: Permeability (mD), the same in all directions
+-   Sg0_input
+    -   Default: 0.65
+    -   Meaning: Initial gas saturation
+-   simYears_input
+    -   Default: 20
+    -   Meaning: Simulated time (years)
+-   startYear_input
+    -   Default: 2026
+    -   Meaning: Start on 1 January of this year
+-   stepMode
+    -   Default: 'monthly'
+    -   Meaning: 'monthly': calendar months; 'uniform': nSteps_input equal steps
+-   nSteps_input
+    -   Default: 240
+    -   Meaning: Number of steps when stepMode = 'uniform'
+-   CASES
+    -   Default: five cases of the paper
+    -   Meaning: One row per case: name, trunkline inner diameter (in), sink pressure
+        (bar), field gas target (10⁶ sm³/d), number of wells (4 or 9), porosity
+-   run_cases
+    -   Default: all rows
+    -   Meaning: Rows of CASES to run, e.g. 1 or [1 5]
+-   q_min_well
+    -   Default: 0.1
+    -   Meaning: Lowest gas rate of a well (10⁶ sm³/d); a decline well below it is shut in
+-   split_choice
+    -   Default: 1
+    -   Meaning: Initial split of the field target: 1 = equal
+-   waterPVT
+    -   Default: 'deck'
+    -   Meaning: 'deck': PVTW of the deck; any other value: Bw = 1, cw = 1e-7 /bar
+-   rateType
+    -   Default: 'grat'
+    -   Meaning: Plateau well control: 'grat' = gas rate; 'rate' = gas and water rate
+-   vfp_file
+    -   Default: 'fieldB_vfp.txt'
+    -   Meaning: Lift table
+-   P1_C_CAP
+    -   Default: Inf
+    -   Meaning: Upper limit of the Beggs and Brill inclination coefficient C (Inf = no
+        limit)
+-   P1_BB_VARIANT
+    -   Default: 2
+    -   Meaning: Hold-up in transition and intermittent flow: 2 = revised, with the Payne
+        factor; 0 = original blending; 1 = transition change only
+-   live_plots
+    -   Default: false
+    -   Meaning: Live figure at every step (slower)
+-   final_plots
+    -   Default: true
+    -   Meaning: Summary figure at the end of each case
+-   write_excel
+    -   Default: true
+    -   Meaning: Write the result workbooks
+-   tp_every_years
+    -   Default: 2
+    -   Meaning: One trunkline profile every ... years, plus the last step
+-   tp_dx_m
+    -   Default: 1000
+    -   Meaning: Spacing of the profile points along the trunkline (m)
+-   iam_compare_file
+    -   Default: ''
+    -   Meaning: Optional INTERSECT–PIPESIM export to plot against the code (see How-to 5)
+
+The network data that are not in the SETTINGS block (well positions, flowline diameter,
+trunkline profile, temperatures, fluid constants) are in the "Wells" and "Network
+parameters" sections and in the functions pipeline_params and flowline_params.
+
+3. Outputs
+
+Per case: mrst_coupled_results_<case>.xlsx
+
+-   Field
+    -   Content (one row per report step, with the date): Plateau flag, field gas and
+        water rates, cumulative gas and water, recovery factor, WGR, average reservoir
+        pressure, manifold and sink pressures
+-   BHP, THP
+    -   Content (one row per report step, with the date): Bottom-hole and tubing-head
+        pressure of each well (bar)
+-   QGas_scmD, QWater
+    -   Content (one row per report step, with the date): Gas (sm³/d) and water (m³/d)
+        rate of each well
+-   Network
+    -   Content (one row per report step, with the date): Manifold pressure, sink
+        pressure, sink pressure limit, average reservoir pressure, rate fraction
+-   Trunkline
+    -   Content (one row per report step, with the date): Rates, inlet and outlet
+        pressures, liquid hold-up volume (m³), largest hold-up, largest ratio of mixture
+        velocity to erosional velocity (no-slip density)
+-   RGIP
+    -   Content (one row per report step, with the date): Remaining gas in place and
+        recovery
+-   WGR_field
+    -   Content (one row per report step, with the date): Field water–gas ratio (m³ per
+        10⁶ sm³)
+-   Summary
+    -   Content (one row per report step, with the date): Settings, plateau end,
+        cumulative volumes, counters, checks, shut-in and abandonment dates, run time
+
+Per case: trunkline profiles. ..._trunk_holdup.xlsx and ..._trunk_velocity.xlsx hold an
+Overview sheet and one sheet per profile date with the pressure, temperature, elevation,
+liquid hold-up, velocities, densities, flow pattern and erosional velocity ratio every
+tp_dx_m metres.
+
+All cases: mrst_coupled_results_all_cases.xlsx. A Summary sheet with one row per case, and
+the field gas rate, water rate and manifold pressure of all cases side by side.
+
+4. What to expect during a run
+
+At the end of each case, the console prints:
+
+-   [PLATEAU] the end date and length of the plateau;
+-   [NETWORK] decline steps, steps choked back to the rate limits and steps solved by the
+    manifold-pressure fallback (0 in the five cases of the paper);
+-   [CHECK] the largest difference between the arrival pressure of a well and the manifold
+    pressure in decline (0.17–0.57 bar in the five cases); a small value shows that the
+    steps converged;
+-   [TRUNKLINE] the largest velocity ratio and liquid hold-up volume;
+-   [RESULT] cumulative gas, recovery factor and cumulative water;
+-   [SHUT-IN] the wells shut in and the abandonment date, if any;
+-   [TIME] the run time.
+
+Lines [shut-in] and [abandon] appear during the run when a well is shut in or the field is
+abandoned. A lookup outside the lift table prints a one-time [VFP WARNING] and uses the
+table edge. The results of the five cases are in
+reference_results/coupled_cases_reference.csv.
+
+5. How-to
+
+1.  Run one case. Set run_cases = 1; (base case) and run the script.
+2.  Add a case. Add a row to CASES, for example 'D20', 20, 150, 4.6, 4, 0.05; for a 20 in
+    trunkline, and include its row number in run_cases.
+3.  Change the coupling interval. Set stepMode = 'uniform'; and nSteps_input = 1043; for
+    weekly steps over 20 years.
+4.  Use another lift table. Give a table in the same ECLIPSE VFPPROD format (FIELD units)
+    and set vfp_file. The table must cover the rates, THPs and WGRs of the wells; outside
+    its range, values are taken at the table edge.
+5.  Plot INTERSECT–PIPESIM results against the code. Export the well BHP, gas rate, THP
+    and water rate from INTERSECT to Excel and set iam_compare_file to that file. The case
+    is matched by trunkline diameter and, when present in the column names, by sink
+    pressure.
+6.  Move or add wells. Edit the well table in the "Wells" section (grid cells I, J). Wells
+    B–E are in cells (10, 10), (10, 30), (30, 10) and (30, 30); the five extra wells of
+    Case 4 are in (20, 20), (20, 35), (20, 5), (35, 20) and (5, 20).
+
+6. Limitations
+
+The network is steady state, so slugging is not modelled. The temperature along the pipes
+is an input. The fluids are dry gas (pure methane) and water, without mass transfer. The
+reservoir and the network are coupled once per report step with a constant BHP within each
+step. The lift table covers 0.1–1.4 × 10⁶ sm³/d per well and THPs of 50–300 bar. The
+network has one manifold, one trunkline and a fixed sink pressure; compression and looped
+networks are not included.

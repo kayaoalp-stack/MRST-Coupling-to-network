@@ -1,0 +1,5 @@
+Case,D_in,Qg_MMscmd,WGR_STB_per_MMscf,Pout_bar,flow_pattern,Pin_PIPESIM_bar,Pin_code_bar,dP_difference_pct,holdup_volume_PIPESIM_m3,holdup_volume_code_m3,EVR_max_PIPESIM,EVR_max_code
+A,18,10,5,50,segregated,112.338,112.84524,0.814,748.6,790.6,0.6476,0.6434
+B,20,2,40,50,segregated (slow),72.163,72.87285,3.203,2863.2,3016.1,0.1196,0.1187
+C,16,10,40,50,mainly transition,169.0279,166.28229,-2.307,1709.9,1739.6,0.9343,0.9276
+D,12,10,40,50,mainly intermittent,349.9801,342.33566,-2.548,1119.7,1131.6,1.6607,1.6491
